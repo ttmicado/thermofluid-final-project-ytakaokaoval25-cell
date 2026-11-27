@@ -9,7 +9,10 @@
 #   2. シミュレーション部分と作図部分を分けた（作図は scripts/plot_horizontal_convection.jl）
 #   3. 実行条件と実行時間を output/<名前>_run.toml に記録するようにした
 #   4. 検証（離散発散）のため，保存する量に速度 u, w を追加した
-#   5. 手順3（issue #6）：海嶺を置くための環境変数を追加した（未指定なら 1〜4 と同じ計算）
+#   5. （issue #5）時間刻みの拡散 CFL 上限を環境変数 HC_DIFFUSIVE_CFL で指定できるようにした．
+#      既定は Inf（公式例と同じく拡散 CFL で制限しない）．Ra = 1e6 では κ が大きく，
+#      max_Δt = 0.1 に達する前に拡散の安定限界（RK3）を超えて NaN になるため，そのケースだけ使う．
+#   6. 手順3（issue #6）：海嶺を置くための環境変数を追加した（未指定なら 1〜4 と同じ計算）
 #      - HC_RIDGE_HEIGHT（h/H）を指定すると ImmersedBoundaryGrid を使う．地形の関数は公式例
 #        examples/internal_tide.jl（v0.110.15，upstream/internal_tide.jl）と同じガウス型
 #        z_b(x) = -H + h exp(-x^2 / 2σ^2)．h = 0 を指定すると「地形なしの IBG」になる（経路の検証用）
@@ -50,6 +53,7 @@ bottom_kind in ("gridfitted", "partialcell") || error("HC_BOTTOM は gridfitted 
 init_kind in ("zero", "diffusive") || error("HC_INIT は zero か diffusive")
 0 <= h_ridge < 1 || error("HC_RIDGE_HEIGHT は 0 以上 1 未満（h/H）")
 name = get(ENV, "HC_NAME", "horizontal_convection")
+diffusive_cfl = envnum(Float64, "HC_DIFFUSIVE_CFL", Inf)
 outdir = get(ENV, "HC_OUTPUT", "output")
 mkpath(outdir)
 
@@ -120,7 +124,7 @@ if diffusion_only
     # 流れがないので拡散の安定条件だけで刻む（RK3 の安定限界より十分小さい diffusive_cfl = 0.2）
     conjure_time_step_wizard!(simulation, IterationInterval(50), cfl=0.7, diffusive_cfl=0.2)
 else
-    conjure_time_step_wizard!(simulation, IterationInterval(50), cfl=0.7, max_Δt=1e-1)
+    conjure_time_step_wizard!(simulation, IterationInterval(50), cfl=0.7, max_Δt=1e-1, diffusive_cfl=diffusive_cfl)
 end
 
 progress(sim) = @printf("Iter: % 6d, sim time: % 1.3f, wall time: % 10s, Δt: % 1.4f, advective CFL: %.2e, diffusive CFL: %.2e\n",
@@ -174,6 +178,7 @@ open(joinpath(outdir, name * "_run.toml"), "w") do io
     println(io, "Ra = ", Ra)
     println(io, "Pr = ", Pr)
     println(io, "stop_time = ", stop_time)
+    println(io, "diffusive_cfl = ", isinf(diffusive_cfl) ? "\"Inf\"" : diffusive_cfl, "  # 時間刻みの拡散 CFL 上限（公式例は Inf）")
     println(io, "iterations = ", iteration(simulation))
     println(io, "wall_time_seconds = ", wall, "  # run! 全体（初回はコンパイル時間を含む）")
     println(io, "output = \"", saved_output_filename, "\"")

@@ -70,4 +70,4 @@ h = 0 は b = 0 から，地形ありは地形なしの純拡散解から始め�
 
 ## 計算時間
 
-`output/ridge/*_run.toml` と `results/ridge/timing.txt` に記録．
+`output/ridge/*_run.toml` と `03_ridge/results/timing.txt` に記録．

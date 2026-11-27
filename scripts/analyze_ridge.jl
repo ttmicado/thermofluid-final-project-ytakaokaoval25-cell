@@ -3,7 +3,7 @@
 # 入力：scripts/run_ridge_cases.sh が output/ridge/ に作る JLD2
 #   conv_h<h>.jld2 / conv_h<h>_diagnostics.jld2（本計算），diff_h<h>_diagnostics.jld2（拡散のみ）
 #   conv_rect_diagnostics.jld2（手順1と同じ RectilinearGrid 経路．h = 0 の照合用）
-# 出力：results/ridge/ridge_summary.toml，ridge_timeseries.csv
+# 出力：03_ridge/results/ridge_summary.toml，ridge_timeseries.csv
 #
 # 定義（README と issue #5 に合わせる）
 #   Nu(t)  = ∫χ dA / ∫χ_diff dA．χ = κ(∂x b² + ∂z b²) は公式例と同じ式（計算中に Oceananigans で評価）．
@@ -23,7 +23,7 @@ using Oceananigans.Grids: inactive_node
 using Printf
 
 const OUT = get(ENV, "HC_OUTPUT", "output/ridge")
-const RES = "results/ridge"
+const RES = "03_ridge/results"
 mkpath(RES)
 
 const H, Lx, b★, Pr, Ra = 1.0, 2.0, 1.0, 1.0, 1e8
