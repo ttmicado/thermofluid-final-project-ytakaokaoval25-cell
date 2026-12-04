@@ -148,7 +148,7 @@ $$
 
 <div class="cols">
 
-![w:560](../00_reproduce/results/horizontal_convection_fields_final.png)
+![h:400](../00_reproduce/results/horizontal_convection_fields_final.png)
 
 ![w:560](../00_reproduce/results/horizontal_convection_Nu_KE.png)
 
@@ -293,9 +293,9 @@ $$
 
 <div class="cols">
 
-![w:520](../02_ra_sweep/results/ra1e6/ra1e6_fields_final.png)
+![h:420](../02_ra_sweep/results/ra1e6/ra1e6_fields_final.png)
 
-![w:520](../02_ra_sweep/results/ra1e9_256x128/ra1e9_256x128_fields_final.png)
+![h:420](../02_ra_sweep/results/ra1e9_256x128/ra1e9_256x128_fields_final.png)
 
 </div>
 
