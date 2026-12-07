@@ -410,12 +410,12 @@ Ra = 10⁶（左）と 10⁹（右，256 × 128）．Ra が大きいほど上面
 
 # <span class="tag">結果 3</span>重い水は山のふもとで止められ，折り返す
 
-<video src="movies/ridge_spinup.mp4" controls loop muted style="height:440px"></video>
+<video src="movies/ridge_spinup.mp4" controls loop muted style="width:1160px"></video>
 
 <span class="small">色：浮力 b/b★（暗いほど重い水）．白線：流線（実線は時計回り，破線は反時計回り）．灰色：山．t* = 0〜300（立ち上がり）</span>
 
 <!--
-動画は scripts/movie_ridge.jl で作る（mp4 は commit しない．slides/movies/ に置く）．Marp は --html を付けて書き出す．
+動画は 8 高さ版（HC_RIDGE_HEIGHTS=0.00,0.05,0.10,0.15,0.20,0.25,0.50,0.75）．scripts/movie_ridge.jl で作る（mp4 は commit しない．slides/movies/ に置く）．Marp は --html を付けて書き出す．
 話す要点：
 - 上面の中央（x = 0）が最も冷たいので，そこで重い水が沈み，底を左右に広がる．
 - 山があると，右へ広がる重い水が山のふもとで止められ，山の手前で折り返す．

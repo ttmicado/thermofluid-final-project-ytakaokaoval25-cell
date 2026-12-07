@@ -6,7 +6,8 @@
 # 使い方（リポジトリのルートで）：
 #   HC_RIDGE_PREFIX=long_h julia +1.10 --project=. scripts/movie_ridge.jl
 #   HC_MOVIE_T0=0 HC_MOVIE_T1=300（既定：動きの大きい立ち上がり）．HC_MOVIE_STEP=1 で保存時刻を間引かない
-#   HC_RIDGE_HEIGHTS=0.00,0.50 のように本数を減らせる（2 本なら横に並ぶ）
+#   HC_RIDGE_HEIGHTS=0.00,0.50 のように本数を変えられる（2 本以下は縦，3〜4 本は 2 列，5 本以上は 4 列）
+#   8 高さ：HC_RIDGE_HEIGHTS=0.00,0.05,0.10,0.15,0.20,0.25,0.50,0.75
 #
 # 図の読み方：色は浮力 b/b★（暗いほど重い＝冷たい水），白線は流線（実線 ψ > 0：時計回り，破線 ψ < 0），灰色は山．
 # 図中の文字は英語（Makie の既定フォントに日本語がないため）．
@@ -49,10 +50,11 @@ end
 ψ_norm(c, n) = Array(interior(c.ψt[n])[:, 1, :]) ./ (Lx * U★)
 
 n = Observable(first(frames))
-ncol = length(cases) > 2 ? 2 : 1
+ncol = length(cases) > 4 ? 4 : length(cases) > 2 ? 2 : 1   # 5 本以上は 4 列（スライドの横長に合わせる）
 nrow = cld(length(cases), ncol)
 set_theme!(fontsize = 20)
-fig = Figure(size = (640 * ncol + 110, 330 * nrow + 70))
+pw = ncol == 4 ? 460 : 640   # 1 枚の幅（偶数の画素数にする：mp4 の制約）
+fig = Figure(size = (pw * ncol + 110, round(Int, pw * 0.52) * nrow + 70))
 levels_pos = [(j - 0.5) * dψ for j in 1:20]
 local hm
 for (j, c) in enumerate(cases)
