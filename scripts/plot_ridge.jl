@@ -23,16 +23,19 @@ end
 
 function plot_fields(cases, window; outdir)
     fig = Figure(size = (900, 220 * length(cases) + 60))
-    levels = range(-0.02, 0.02, length = 17)   # ψ/(Lx U★) の等値線（0 は除く）
+    # ψ/(Lx U★) の等値線：全ケース共通の間隔．最大値に合わせて決める（固定の ±0.02 では定常状態で線が 2〜3 本しか出なかった）
+    ψmax = maximum(c -> maximum(abs, c.ψ̄), cases) / (Lx * U★)
+    dψ = ψmax / 10
+    levels = [(j - 0.5) * dψ for j in -10:11]   # 0 を通らない 22 本
     local hm
     for (r, c) in enumerate(cases)
         ax = Axis(fig[r, 1]; xlabel = r == length(cases) ? "x / H" : "", ylabel = "z / H",
-                  title = "h/H = $(c.h): time-mean b/b* and ψ/(Lx U*), window $(window)", aspect = DataAspect())
+                  title = "h/H = $(c.h): time-mean b/b* and ψ/(Lx U*) (contour interval $(round(dψ, sigdigits = 2))), window $(window)", aspect = DataAspect())
         hm = heatmap!(ax, c.xc, c.zc, masked(c.b̄, c.mask); colormap = :thermal, colorrange = (-1, 1),
                       nan_color = :gray40)
         ψn = c.ψ̄ ./ (Lx * U★)   # Lx, U★ は analyze_ridge.jl の定数
-        contour!(ax, c.xf, c.zf, ψn; levels = filter(l -> abs(l) > 1e-6, collect(levels)),
-                 color = :white, linewidth = 0.8)
+        contour!(ax, c.xf, c.zf, ψn; levels = filter(>(0), levels), color = :white, linewidth = 0.8)                       # ψ > 0（右回りのセル）
+        contour!(ax, c.xf, c.zf, ψn; levels = filter(<(0), levels), color = :white, linewidth = 0.8, linestyle = :dash)   # ψ < 0
         xlims!(ax, -1, 1); ylims!(ax, -1, 0)
     end
     Colorbar(fig[:, 2], hm, label = "b / b*")
@@ -58,7 +61,7 @@ end
 function plot_metrics(cases; outdir)
     hs = [parse(Float64, c.h) for c in cases]
     fig = Figure(size = (900, 650))
-    function panel!(pos, ylabel, series)
+    function panel!(pos, ylabel, series; legend = :lb)
         ax = Axis(fig[pos...]; xlabel = "h / H", ylabel, xticks = hs)
         for (j, (lab, get)) in enumerate(series)
             vals = [get(c) for c in cases]
@@ -68,15 +71,15 @@ function plot_metrics(cases; outdir)
                 scatter!(ax, hs, getindex.(vals, k), color = COLORS[j], markersize = 5, marker = :hline)
             end
         end
-        length(series) > 1 && axislegend(ax, position = :lb)
+        length(series) > 1 && axislegend(ax, position = legend)
         return ax
     end
-    panel!((1, 1), "Nu", [("Nu (official χ)", c -> c.means.Nu), ("Nu_B (surface flux)", c -> c.means.Nu_B)])
+    panel!((1, 1), "Nu", [("Nu (official χ)", c -> c.means.Nu), ("Nu_B (surface flux)", c -> c.means.Nu_B)]; legend = :lt)
     panel!((1, 2), "Ψ", [("right cell (ridge)", c -> c.means.Psi_right), ("left cell (no ridge)", c -> c.means.Psi_left)])
     panel!((2, 1), "transport over crest Q/(Lx U*)",
-           [("x = +x0 (crest)", c -> c.means.Q_crest), ("x = -x0 (mirror, no ridge)", c -> c.means.Q_mirror)])
+           [("x = +x0 (crest)", c -> c.means.Q_crest), ("x = -x0 (mirror, no ridge)", c -> c.means.Q_mirror)]; legend = :rc)
     panel!((2, 2), "deep buoyancy difference Δb_deep / b*",
-           [("right cell: downstream - upstream", c -> (c.Δb, c.Δb, c.Δb)), ("left cell (mirror)", c -> (c.Δb_mirror, c.Δb_mirror, c.Δb_mirror))])
+           [("right cell: downstream - upstream", c -> (c.Δb, c.Δb, c.Δb)), ("left cell (mirror)", c -> (c.Δb_mirror, c.Δb_mirror, c.Δb_mirror))]; legend = :lt)
     save(joinpath(outdir, "ridge_metrics.png"), fig, px_per_unit = 2)
 end
 
