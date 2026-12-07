@@ -189,7 +189,7 @@ $$
 - 海嶺：`ImmersedBoundaryGrid(grid, GridFittedBottom(z_b))`（公式例「Internal tide by a seamount」と同じ書き方）
   $z_b(x) = -H + h\exp\left(-\frac{(x - x_0)^2}{2\sigma^2}\right)$，$\sigma = 0.1H$
 - 圧力：共役勾配ソルバ（FFT を前処理）
-- 計算機：MacBook Air（Apple M2）の CPU，Julia 1.10.13，Oceananigans v0.110.15
+- 計算機：MacBook Air（Apple M2．海嶺の長時間計算は Apple M5）の CPU，Julia 1.10，Oceananigans v0.110.15
 
 <!--
 話す要点：
@@ -207,7 +207,7 @@ $$
 | 量 | 定義 | 意味 |
 |---|---|---|
 | Nu | 浮力の混ざる速さ ÷ 流れがないとき（拡散だけ）の値 | 流れが浮力輸送を何倍にするか |
-| Ψ | $\max|\psi| / (L_x U_\star)$，$u = \partial_z \psi$ | 循環の強さ（セルを一周する流量） |
+| Ψ | $\max\lvert\psi\rvert / (L_x U_\star)$，$u = \partial_z \psi$ | 循環の強さ（セルを一周する流量） |
 | Q | 山頂の真上の列での $\max \psi$ | 山を越えて往復する流量 |
 | Δb_deep | 下流盆 − 上流盆の深層（$z < -0.75H$）平均浮力 | 山の両側で深層の水が違うか |
 
@@ -215,8 +215,9 @@ $$
 
 <div class="small">
 
-1. 公式例の式：$\kappa|\nabla b|^2$ を中心差分の勾配で評価　2. 収支に現れる散逸：格子面の勾配で評価　3. 上面から入る量 $B = \kappa \int b_s\, \partial_z b|_{z=0}\, dx$
-浮力分散の収支 $\dfrac{d}{dt}\displaystyle\int \tfrac{1}{2} b^2\, dA = B - D - \varepsilon_\mathrm{num}$（$D$：拡散による散逸，$\varepsilon_\mathrm{num}$：数値散逸）
+① 公式例の式（セル中心に平均した勾配）　② 収支に現れる散逸 $D$（格子面の勾配）　③ 上面から入る量 $B$
+
+収支：$\dfrac{d}{dt}\displaystyle\int \tfrac{1}{2} b^2\, dA = B - D - \varepsilon_\mathrm{num}$（$\varepsilon_\mathrm{num}$：数値散逸）
 
 </div>
 
@@ -390,9 +391,9 @@ $$
 
 <div class="cols">
 
-![h:420](../02_ra_sweep/results/ra1e6/ra1e6_fields_final.png)
+![h:470](../02_ra_sweep/results/ra1e6/ra1e6_fields_final.png)
 
-![h:420](../02_ra_sweep/results/ra1e9_256x128/ra1e9_256x128_fields_final.png)
+![h:470](../02_ra_sweep/results/ra1e9_256x128/ra1e9_256x128_fields_final.png)
 
 </div>
 
@@ -409,7 +410,7 @@ Ra = 10⁶（左）と 10⁹（右，256 × 128）．Ra が大きいほど上面
 
 # <span class="tag">結果 3</span>重い水は山のふもとで止められ，折り返す
 
-<video src="movies/ridge_spinup.mp4" controls loop muted style="height:480px"></video>
+<video src="movies/ridge_spinup.mp4" controls loop muted style="height:440px"></video>
 
 <span class="small">色：浮力 b/b★（暗いほど重い水）．白線：流線（実線は時計回り，破線は反時計回り）．灰色：山．t* = 0〜300（立ち上がり）</span>
 
@@ -427,12 +428,21 @@ Ra = 10⁶（左）と 10⁹（右，256 × 128）．Ra が大きいほど上面
 
 # <span class="tag">結果 4</span>山があると，循環は山の手前に閉じ込められる
 
-![h:520](../03_ridge/results/ridge_fields.png)
+<div class="cols">
 
-<span class="small">暫定：監査用 Mac（Apple M5）の計算，t = 2500，窓 [2000, 2500]．Nu は定常，Ψ は窓内でまだ 2〜5 % 減少中</span>
+![h:500](../03_ridge/results/ridge_fields.png)
 
-- 山があると，右のセルは「沈み込みと山の間」に閉じ込められ，山の向こう側（下流盆）はほとんど流れない
-- 山のない左のセルは，沈み込みの下をくぐって山のふもとまで広がる（左右対称が崩れる）
+<div>
+
+- 上から h/H = 0，0.25，0.5，0.75．色は浮力，白線は流線
+- 山があると，右のセルは**沈み込みと山の間**に閉じ込められる
+- 山の向こう側（下流盆）はほとんど流れない
+- 山のない左のセルは，山のふもとまで広がる（左右対称が崩れる）
+
+<span class="small">暫定：Apple M5 の計算，t = 2500，窓 [2000, 2500]．Nu は定常，Ψ は窓内でまだ 2〜5 % 減少中</span>
+
+</div>
+</div>
 
 <!--
 話す要点：
@@ -489,12 +499,10 @@ Ra = 10⁶（左）と 10⁹（右，256 × 128）．Ra が大きいほど上面
 
 # <span class="tag">結果 6</span>山の両側の深層の浮力差は b★ の 1 % 以下
 
-![h:400](../03_ridge/results/ridge_profiles.png)
+![h:330](../03_ridge/results/ridge_profiles.png)
 
-- 深層（z < −0.75H）の浮力差（下流盆 − 上流盆）：h/H = 0, 0.25, 0.5, 0.75 で −0.0003, +0.0024, +0.0064, +0.0104（b★ で割った値）
-- 山が高いほど下流盆がわずかに軽い（暖かい）．ただし差は b★ の 1 % 程度で，「冷たい水が片側に溜まる」という予想ほど大きくない
-
-<span class="small">暫定：監査用 Mac（Apple M5）の計算，t = 2500，窓 [2000, 2500]．Nu は定常，Ψ は窓内でまだ 2〜5 % 減少中</span>
+- 深層（z < −0.75H）の浮力差（下流盆 − 上流盆）÷ b★：h/H = 0, 0.25, 0.5, 0.75 で −0.0003, +0.0024, +0.0064, +0.0104
+- 山が高いほど下流盆がわずかに軽い（暖かい）が，差は 1 % 程度．「冷たい水が片側に溜まる」という予想ほど大きくない
 
 <!--
 話す要点：
