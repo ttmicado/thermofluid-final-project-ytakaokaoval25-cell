@@ -4,7 +4,7 @@
 
 using CairoMakie
 
-const COLORS = Makie.wong_colors()
+const COLORS = [Makie.wong_colors()..., Makie.RGBAf(0, 0, 0, 1), Makie.RGBAf(0.5, 0.5, 0.5, 1)]   # 8 本以上の高さに備えて 2 色足す
 
 function masked(a, mask)
     m = copy(a)
@@ -22,15 +22,18 @@ function basin_profile(b̄, mask, xc, xa, xb)
 end
 
 function plot_fields(cases, window; outdir)
-    fig = Figure(size = (900, 220 * length(cases) + 60))
+    ncol = length(cases) > 4 ? 2 : 1   # 5 本以上は 2 列に並べる（スライドに収めるため）
+    nrow = cld(length(cases), ncol)
+    fig = Figure(size = (ncol == 1 ? 900 : 1300, 220 * nrow + 90))
     # ψ/(Lx U★) の等値線：全ケース共通の間隔．最大値に合わせて決める（固定の ±0.02 では定常状態で線が 2〜3 本しか出なかった）
     ψmax = maximum(c -> maximum(abs, c.ψ̄), cases) / (Lx * U★)
     dψ = ψmax / 10
     levels = [(j - 0.5) * dψ for j in -10:11]   # 0 を通らない 22 本
     local hm
-    for (r, c) in enumerate(cases)
-        ax = Axis(fig[r, 1]; xlabel = r == length(cases) ? "x / H" : "", ylabel = "z / H",
-                  title = "h/H = $(c.h): time-mean b/b* and ψ/(Lx U*) (contour interval $(round(dψ, sigdigits = 2))), window $(window)", aspect = DataAspect())
+    for (j, c) in enumerate(cases)
+        r, col = fldmod1(j, ncol)
+        ax = Axis(fig[r + 1, col]; xlabel = r == nrow ? "x / H" : "", ylabel = col == 1 ? "z / H" : "",
+                  title = "h/H = $(c.h)", aspect = DataAspect())
         hm = heatmap!(ax, c.xc, c.zc, masked(c.b̄, c.mask); colormap = :thermal, colorrange = (-1, 1),
                       nan_color = :gray40)
         ψn = c.ψ̄ ./ (Lx * U★)   # Lx, U★ は analyze_ridge.jl の定数
@@ -38,7 +41,8 @@ function plot_fields(cases, window; outdir)
         contour!(ax, c.xf, c.zf, ψn; levels = filter(<(0), levels), color = :white, linewidth = 0.8, linestyle = :dash)   # ψ < 0
         xlims!(ax, -1, 1); ylims!(ax, -1, 0)
     end
-    Colorbar(fig[:, 2], hm, label = "b / b*")
+    Colorbar(fig[2:nrow+1, ncol+1], hm, label = "b / b*")
+    Label(fig[1, 1:ncol], "time-mean b/b* and ψ/(Lx U*) (contour interval $(round(dψ, sigdigits = 2))), window $(window)", tellwidth = false)
     save(joinpath(outdir, "ridge_fields.png"), fig, px_per_unit = 2)
 end
 
@@ -62,7 +66,7 @@ function plot_metrics(cases; outdir)
     hs = [parse(Float64, c.h) for c in cases]
     fig = Figure(size = (900, 650))
     function panel!(pos, ylabel, series; legend = :lb)
-        ax = Axis(fig[pos...]; xlabel = "h / H", ylabel, xticks = hs)
+        ax = Axis(fig[pos...]; xlabel = "h / H", ylabel, xticks = 0:0.25:1)
         for (j, (lab, get)) in enumerate(series)
             vals = [get(c) for c in cases]
             scatterlines!(ax, hs, first.(vals), color = COLORS[j], label = lab)
