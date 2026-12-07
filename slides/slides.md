@@ -410,7 +410,7 @@ Ra = 10⁶（左）と 10⁹（右，256 × 128）．Ra が大きいほど上面
 
 # <span class="tag">結果 3</span>重い水は山のふもとで止められ，折り返す
 
-<video src="movies/ridge_spinup.mp4" controls loop muted style="width:1160px"></video>
+<video src="movies/ridge_spinup.mp4" poster="figures/ridge_spinup_poster.png" controls loop muted style="width:1160px"></video>
 
 <span class="small">色：浮力 b/b★（暗いほど重い水）．白線：流線（実線は時計回り，破線は反時計回り）．灰色：山．t* = 0〜300（立ち上がり）</span>
 
